@@ -1,0 +1,16 @@
+services:
+  db:
+    image: mysql:8.4              # официальный образ MySQL версии 8.4 (LTS)
+    container_name: module2_4-mysql
+    environment:
+      MYSQL_DATABASE: module2_4       # имя создаваемой базы
+      MYSQL_USER: app                 # пользователь приложения
+      MYSQL_PASSWORD: app             # пароль пользователя приложения
+      MYSQL_ROOT_PASSWORD: root       # пароль root (нужен MySQL-образу)
+    ports:
+      - "3306:3306"                # проброс порта: localhost:3306 -> порт БД в контейнере
+    volumes:
+      - mysql_data:/var/lib/mysql # данные переживают перезапуск контейнера
+
+volumes:
+  mysql_data:
