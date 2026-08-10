@@ -35,8 +35,5 @@ build/
 ### Mac OS ###
 .DS_Store
 
-### Учебные файлы наставника (не относятся к проекту) ###
-CLAUDE.md
-PROGRESS.md
-review.md
-notes.html
+### Загруженные файлы ###
+uploads/

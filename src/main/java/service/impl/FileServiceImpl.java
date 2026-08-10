@@ -1,0 +1,82 @@
+package service.impl;
+
+import dto.FileDto;
+import exception.FileEntityNotFoundException;
+import mapper.FileMapper;
+import model.Event;
+import model.File;
+import model.User;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import repository.FileRepository;
+import repository.impl.FileRepositoryImpl;
+import service.FileService;
+import service.UserService;
+import util.AppConfig;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.UUID;
+
+public class FileServiceImpl implements FileService {
+
+    private static final Logger logger = LoggerFactory.getLogger(FileServiceImpl.class);
+
+    private static final Path UPLOAD_DIR = AppConfig.getPath("uploadDir");
+
+    private final FileRepository fileRepository;
+    private final UserService userService;
+
+    public FileServiceImpl() {
+        this.fileRepository = new FileRepositoryImpl();
+        this.userService = new UserServiceImpl();
+    }
+
+    @Override
+    public void delete(Integer id) {
+        boolean deleted = fileRepository.delete(id);
+        if (!deleted) {
+            throw new FileEntityNotFoundException("File not found");
+        }
+        logger.info("Deleted file id={}", id);
+    }
+
+    @Override
+    public File getById(Integer id) {
+        return fileRepository.findById(id).orElseThrow(() -> new FileEntityNotFoundException("File not found"));
+    }
+
+    @Override
+    public List<File> getAll() {
+        return fileRepository.findAll();
+    }
+
+    @Override
+    public FileDto uploadFile(Integer userId, String originalName, InputStream content) throws IOException {
+        logger.info("Uploading file '{}' for userId={}", originalName, userId);
+
+        User user = userService.getById(userId);
+        File file = writeToDisk(originalName, content);
+        Event event = new Event(user, file);
+        fileRepository.addWithEvent(file, event);
+
+        logger.info("Uploaded file '{}' (fileId={}) for userId={}", originalName, file.getId(), userId);
+        return FileMapper.INSTANCE.toDto(file);
+    }
+
+    private File writeToDisk(String originalName, InputStream content) throws IOException {
+        String generatedName = UUID.randomUUID() + "_" + originalName;
+        Path targetPath = UPLOAD_DIR.resolve(generatedName).normalize();
+        if (!targetPath.startsWith(UPLOAD_DIR)) {
+            throw new IOException("Недопустимое имя файла: " + originalName);
+        }
+        Files.createDirectories(UPLOAD_DIR);
+        Files.copy(content, targetPath);
+
+        logger.info("Wrote file '{}' to disk as '{}'", originalName, targetPath);
+        return new File(originalName, generatedName);
+    }
+}

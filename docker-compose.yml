@@ -11,6 +11,28 @@ services:
       - "3306:3306"                # проброс порта: localhost:3306 -> порт БД в контейнере
     volumes:
       - mysql_data:/var/lib/mysql # данные переживают перезапуск контейнера
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uapp", "-papp"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: module2_4-app
+    depends_on:
+      db:
+        condition: service_healthy    # приложение стартует только после того, как БД готова принимать соединения
+    environment:
+      APP_URL: jdbc:mysql://db:3306/module2_4   # хост "db" — имя сервиса в этой же compose-сети
+      APP_USER: app
+      APP_PASSWORD: app
+      APP_UPLOAD_DIR: /data/uploads
+    ports:
+      - "8080:8080"
+    volumes:
+      - uploads_data:/data/uploads   # загруженные файлы переживают пересборку/рестарт контейнера
 
 volumes:
   mysql_data:
+  uploads_data:

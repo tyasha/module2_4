@@ -1,0 +1,7 @@
+db:
+  url: jdbc:mysql://localhost:3306/module2_4
+  user: app
+  password: app
+
+storage:
+  uploadDir: /Users/tyasha/IdeaProjects/module2_4/uploads

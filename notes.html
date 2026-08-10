@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Конспект — Java-бэкенд</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body {
+    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 16px 18px calc(48px + env(safe-area-inset-bottom));
+    color: #1c1c1e;
+    background: #fff;
+    -webkit-text-size-adjust: 100%;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { color: #e3e3e6; background: #1c1c1e; }
+    code, pre { background: #2c2c2e !important; }
+    .howto { background: #2a2a1e; border-color: #5a5a2a; }
+    details { background: #232325; border-color: #3a3a3c; }
+    th { background: #2c2c2e; }
+    td, th { border-color: #3a3a3c; }
+    a { color: #6cb6ff; }
+    h1, h2 { border-color: #3a3a3c; }
+  }
+  h1 { font-size: 1.6rem; line-height: 1.25; margin: 0.6em 0 0.4em; }
+  h2 { font-size: 1.3rem; margin: 1.8em 0 0.5em; padding-top: 0.5em; border-top: 2px solid #e0e0e0; }
+  h3 { font-size: 1.1rem; margin: 1.4em 0 0.4em; }
+  p { margin: 0.6em 0; }
+  hr { border: none; border-top: 1px solid #e0e0e0; margin: 1.6em 0; }
+  code {
+    font: 0.88em/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: #f2f2f7; padding: 0.1em 0.35em; border-radius: 5px;
+  }
+  pre {
+    background: #f2f2f7; border-radius: 10px; padding: 12px 14px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+  }
+  pre code { background: none; padding: 0; font-size: 0.82rem; }
+  table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; margin: 0.8em 0; }
+  th, td { border: 1px solid #d0d0d5; padding: 7px 10px; text-align: left; font-size: 0.92rem; }
+  th { background: #f2f2f7; }
+  details {
+    background: #f7f7fa; border: 1px solid #e0e0e5; border-radius: 10px;
+    padding: 10px 14px; margin: 0.6em 0 1em;
+  }
+  details[open] { padding-bottom: 4px; }
+  summary {
+    cursor: pointer; font-weight: 600; color: #0a66c2;
+    list-style: none; padding: 2px 0;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "❓ "; }
+  details[open] summary::before { content: "✅ "; }
+  .howto {
+    background: #fffbe6; border: 1px solid #e8d98a; border-radius: 10px;
+    padding: 12px 16px; margin: 1em 0; font-size: 0.95rem;
+  }
+  .q { font-weight: 600; }
+  blockquote { margin: 0.6em 0; }
+  .toc summary::before, .toc[open] summary::before { content: "📚 "; }
+  .toc ol { margin: 0.4em 0 0.2em; padding-left: 1.5em; }
+  .toc li { margin: 0.15em 0; }
+  .toc a { text-decoration: none; }
+  .toc b { display: block; margin: 0.6em 0 0.1em; font-size: 0.9rem; opacity: 0.7; }
+  .mysql {
+    background: #e8f3fb; border: 1px solid #9cc7e6; border-left: 4px solid #4a90c2;
+    border-radius: 8px; padding: 10px 14px; margin: 0.8em 0; font-size: 0.95rem;
+  }
+  @media (prefers-color-scheme: dark) {
+    .mysql { background: #18242e; border-color: #2f5670; border-left-color: #4a90c2; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Конспект — Java-бэкенд</h1>
+
+<div class="howto">
+  <b>Как этим пользоваться (важно!).</b> Этот файл — не для пассивного перечитывания: пассивное
+  чтение — слабейшая из учебных техник. На каждом блоке сначала попробуй ответить на ❓ сам
+  (блок свёрнут — раскрывается по тапу), и только потом сверься. Это превращает перечитывание в
+  тренировку припоминания (retrieval practice). Распределение во времени и перемешивание тем —
+  в <code>review.md</code>; этот файл их дополняет, а не заменяет.
+  <br><br>
+  Формат блока: <b>Суть</b> (одна фраза) → <b>Простыми словами</b> → <b>Мини-пример</b>
+  (нейтральные данные) → <b>Senior-нюанс</b> (почему/механизм/компромисс) → <b>❓ Проверь себя</b>.
+  <br><br>
+  Этот модуль — про HTTP/Servlets/Tomcat/REST, БД — <b>MySQL</b> (в отличие от PostgreSQL в
+  модуле 2.3). Отличия MySQL/InnoDB от PostgreSQL, где они всплывают, отмечаются блоками
+  <span style="white-space:nowrap">🐬 <b>В MySQL/InnoDB</b></span>.
+</div>
+
+<details class="toc">
+<summary>Оглавление</summary>
+<b>Часть I. HTTP</b>
+<ol>
+<li><i>(появится по мере прохождения)</i></li>
+</ol>
+<b>Часть II. Servlets</b>
+<ol>
+<li><a href="#servlet-lifecycle">Lifecycle, ServletConfig/Context, потокобезопасность</a></li>
+<li><a href="#servlet-exceptions">Исключения в сервлете: checked vs unchecked, error-page</a></li>
+<li><a href="#servlet-dispatch">forward/include/sendRedirect, Sessions, Filters</a></li>
+<li><a href="#servlet-bugs">Баги в старых статьях: тренажёр критического чтения</a></li>
+</ol>
+<b>Часть III. Tomcat</b>
+<ol>
+<li><a href="#tomcat-arch">Архитектура, thread-per-request, virtual threads</a></li>
+</ol>
+<b>Часть IV. REST / MVC / Swagger</b>
+<ol>
+<li><a href="#rest-core">REST: HATEOAS, versioning, пагинация</a></li>
+</ol>
+</details>
+
+<hr>
+<h2 id="servlet-lifecycle">Servlet: lifecycle, Config/Context, потокобезопасность</h2>
+
+<p><b>Суть.</b> Контейнер создаёт один instance сервлета на URL-паттерн и гоняет через него все
+запросы параллельно, в разных потоках.</p>
+
+<p><b>Простыми словами.</b> `init()` — один раз при старте/первом обращении. `service()` (у
+`HttpServlet` он сам диспетчеризует в `doGet`/`doPost`/...) — на каждый запрос, но каждый раз в
+новом потоке пула, а объект сервлета — тот же самый. `destroy()` — один раз при остановке.
+`ServletConfig` — параметры одного сервлета; `ServletContext` — общий объект на всё приложение,
+видно из всех сервлетов/фильтров.</p>
+
+<p><b>Мини-пример.</b> Счётчик посещений как instance-поле сервлета:</p>
+<pre><code>public class HitServlet extends HttpServlet {
+    private int hits = 0; // ОПАСНО: общее поле, доступ из многих потоков
+
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) {
+        hits++; // не атомарно: read-modify-write, гонка между потоками
+        ...
+    }
+}</code></pre>
+<p>Правильно — либо `AtomicInteger`, либо (если это состояние конкретного запроса, а не общий
+счётчик) вообще не instance-поле, а локальная переменная внутри `doGet`.</p>
+
+<p><b>Senior-нюанс.</b> Instance сервлета живёт как singleton приложения — то же самое
+рассуждение, что и с любым shared mutable state в многопоточном коде. `synchronized` на весь
+метод «лечит» гонку, но убивает параллелизм сервера (все запросы к этому сервлету встают в
+очередь) — обычно решают локальными переменными или конкурентными структурами данных, а не
+глобальной синхронизацией.</p>
+
+<p>❓ <b>Проверь себя.</b></p>
+<details>
+<summary>Сколько instance у сервлета создаёт контейнер и почему нельзя хранить состояние
+запроса в instance-полях?</summary>
+Один instance на URL-паттерн (по умолчанию). `service()`/`doGet()` вызываются на каждый запрос
+в отдельном потоке, но на одном и том же объекте — instance-поле становится общим mutable
+state, конкурентные запросы гоняются за одну и ту же память.
+</details>
+
+<h2 id="servlet-exceptions">Исключения в сервлете</h2>
+
+<p><b>Суть.</b> Непойманное исключение из `doGet`/`doPost` не «роняет» сервер — контейнер сам
+перехватывает его и отдаёт клиенту ответ (по умолчанию 500), а `<error-page>` в `web.xml`
+позволяет это переопределить.</p>
+
+<p><b>Простыми словами.</b> `doGet`/`doPost` объявлены `throws ServletException, IOException` —
+это checked-исключения: `IOException` про сбой транспорта (сеть/поток/диск), `ServletException`
+— обёртка над прикладной ошибкой внутри сервлета. Но вылететь может и unchecked
+(`RuntimeException`-наследник вроде `NumberFormatException`) — он не в сигнатуре, но долетит до
+контейнера тем же путём.</p>
+
+<p><b>Мини-пример.</b> Разница по механизму, не по результату для клиента:</p>
+<pre><code>protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+        throws ServletException, IOException {
+    int page = Integer.parseInt(req.getParameter("page"));
+    // если параметра нет/не число — NumberFormatException,
+    // unchecked, в сигнатуре не объявлен, но контейнер всё равно поймает
+}</code></pre>
+
+<p><b>Senior-нюанс.</b> Checked (`IOException`, `ServletException`) заставляют вызывающего явно
+решить — поймать или продекларировать — потому что это предвиденные внешние сбои. Unchecked —
+это баги/нарушенные допущения, которые теоретически может выбросить любая строка кода; требовать
+`throws` для них сделало бы код нечитаемым. Для своей страницы ошибки — только `web.xml`
+`<error-page>` (по `exception-type` или `error-code`), у аннотаций эквивалента нет. Отдельная
+грабля: `response.sendError()` не сработает, если response уже committed (тело начали
+писать/флашить) — обычно `IllegalStateException` или тихий no-op в зависимости от контейнера.</p>
+
+<p>❓ <b>Проверь себя.</b></p>
+<details>
+<summary>Почему <code>NumberFormatException</code> при парсинге параметра — это не
+<code>IOException</code>?</summary>
+<code>IOException</code> — про сбой транспорта (не доехали/не записались байты).
+<code>NumberFormatException</code> — чистая логика над уже полученной строкой, никакого I/O в
+момент выброса не происходит; это unchecked, программная ошибка, а не внешний сбой.
+</details>
+
+<h2 id="servlet-dispatch">forward/include/sendRedirect, Sessions, Filters</h2>
+
+<p><b>Суть.</b> `forward`/`include` — передача внутри контейнера в рамках того же запроса;
+`sendRedirect` — новый HTTP-запрос клиента. `HttpSession` — состояние на сервере, у клиента
+только ключ (`JSESSIONID`). `Filter` — код до/после сервлета, работающий по цепочке.</p>
+
+<p><b>Простыми словами.</b> `forward(req, resp)` — сервер сам передал обработку дальше, URL в
+браузере не меняется, `request`/`response` те же объекты. `sendRedirect(url)` — ответ `302` +
+`Location`, клиент делает новый GET. `HttpSession` создаётся через `getSession()`, ID уходит
+клиенту в cookie `JSESSIONID` (или URL rewriting как fallback). `Filter.doFilter(req, resp,
+chain)` обязан сам вызвать `chain.doFilter()`, иначе цепочка обрывается.</p>
+
+<p><b>Мини-пример.</b> POST-redirect-GET:</p>
+<pre><code>protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+    saveToDb(req);
+    resp.sendRedirect(req.getContextPath() + "/success"); // НЕ forward!
+}</code></pre>
+<p>Если тут был бы `forward` на страницу успеха — адресная строка осталась бы адресом
+`doPost`, и F5 честно переотправил бы тот же POST — дубль записи в БД.</p>
+
+<p><b>Senior-нюанс.</b> `HttpSession` живёт в памяти конкретной JVM-ноды — при нескольких
+серверах за балансировщиком без sticky sessions вторая нода про сессию ничего не знает (та же
+проблема, что и с stateless вообще). Решения: sticky sessions (просто, но неравномерная
+нагрузка + потеря сессии при падении ноды), session replication (дорого по сети), внешнее
+хранилище сессий (Redis и т.п. — сервера снова становятся stateless). Если данные сессии
+класть прямо в cookie без сервера — клиент может их подделать (открыл devtools, поменял
+`role=user` на `role=admin`) — нужна подпись/шифрование (JWT), а не голые данные.</p>
+
+<p>❓ <b>Проверь себя.</b></p>
+<details>
+<summary>Почему при обработке формы (<code>doPost</code>) лучше делать <code>sendRedirect</code>
+на страницу успеха, а не <code>forward</code>?</summary>
+<code>forward</code> не меняет URL в браузере — он остаётся адресом обработчика POST, и
+обновление страницы (F5) переотправляет тот же POST-запрос, дублируя действие (например,
+запись в БД). <code>sendRedirect</code> уводит на новый GET-адрес — F5 там просто безопасно
+перезагружает GET.
+</details>
+
+<h2 id="servlet-bugs">Баги в старых статьях — тренажёр критического чтения</h2>
+
+<p><b>Суть.</b> Даже в опубликованных тьюториалах бывают реальные баги — умение их замечать
+важнее умения помнить синтаксис.</p>
+
+<table>
+<tr><th>Что в статье</th><th>Проблема</th></tr>
+<tr><td><code>new Cookie("session_id", getRemoteAddr()+new Date())</code></td>
+<td>Предсказуемый ID: IP не секрет, Date — секундная точность → малое пространство перебора</td></tr>
+<tr><td><code>Statement</code> + конкатенация SQL</td><td>SQL-инъекция; лечится
+<code>PreparedStatement</code></td></tr>
+<tr><td><code>volatile int x</code> + <code>synchronized void inc()</code></td>
+<td>Избыточность: <code>synchronized</code> уже даёт видимость (happens-before на
+входе/выходе), <code>volatile</code> здесь не нужен</td></tr>
+<tr><td>Текст обещает <code>sendRedirect()</code>, код — ручной
+<code>setStatus(301)+setHeader("Location",...)</code></td>
+<td>Самопротиворечие в статье; ручной 301 — браузер закэширует редирект надолго, может
+игнорировать будущие ответы сервера</td></tr>
+<tr><td><code>new Locale("uk_UA")</code></td><td>Конструктор ждёт просто код языка
+(<code>"uk"</code>), а не язык+регион слитно с подчёркиванием</td></tr>
+<tr><td>Commons FileUpload 1.2.2</td><td>Избыточно уже на момент статьи — Servlet 3.0 (2009)
+дал встроенный <code>Part</code>/<code>@MultipartConfig</code></td></tr>
+<tr><td><code>javax.mail</code> 1.4 + пароль для Gmail SMTP</td><td>Пакет устарел
+(→<code>jakarta.mail</code>), а Gmail с 2022 не принимает обычный пароль по SMTP — нужен
+app-password/OAuth2</td></tr>
+</table>
+
+<p><b>Senior-нюанс.</b> Каждая из этих проблем — не про "не знал синтаксиса", а про то, что
+автор статьи не додумал последствия своего кода до конца. Ровно этот навык — "а что если тут
+одновременно два потока", "а что если этот код увидит злоумышленник" — и отличает senior от
+просто "знающего API".</p>
+
+<h2 id="tomcat-arch">Tomcat: архитектура, thread-per-request, virtual threads</h2>
+
+<p><b>Суть.</b> Tomcat = Catalina (контейнер сервлетов) + Coyote (HTTP-коннектор), с иерархией
+Connector→Engine→Host→Context→Wrapper; классическая модель — один OS-поток на один запрос,
+блокирующийся на I/O.</p>
+
+<p><b>Простыми словами.</b> Connector принимает соединения и парсит HTTP. Context — это твой
+конкретный `.war`, у него свой classloader (можно держать разные версии одной библиотеки в
+разных приложениях на одном Tomcat). Wrapper — обёртка вокруг конкретного сервлета. Thread pool
+(`maxThreads`) — на каждый запрос отдельный поток, который занят всё время обработки, включая
+ожидание ответа от БД.</p>
+
+<p><b>Мини-пример.</b> Пул 200 потоков, 200 одновременных запросов, каждый ждёт медленный
+SQL-запрос → 201-й запрос встаёт в очередь (`acceptCount`), а при переполнении очереди —
+получает отказ в соединении. CPU почти не используется — потоки просто спят на I/O.</p>
+
+<p><b>Senior-нюанс.</b> Virtual threads (Java 21+, Project Loom) в Tomcat 10.1+ не меняют
+модель программирования (код остаётся blocking/synchronous, без Mono/Flux) — они делают сам
+акт "ждать" почти бесплатным, потому что виртуальный поток не занимает дорогой OS-поток во
+время блокировки. Это снимает главный аргумент в пользу Reactive-стека (Netty/WebFlux — другая
+модель, event-loop, без блокирующих вызовов вообще) для многих сценариев, где раньше
+реактивщину брали только ради дешёвой конкурентности.</p>
+
+<p>❓ <b>Проверь себя.</b></p>
+<details>
+<summary>Почему высокая конкурентность + медленный blocking-вызов к БД — это плохая комбинация
+для классического (pre-Loom) Tomcat?</summary>
+Каждый запрос держит свой OS-поток занятым на всё время ожидания ответа от БД. При большом
+числе одновременных медленных запросов пул потоков истощается быстрее, чем освобождается —
+новые запросы встают в очередь или получают отказ, хотя CPU почти простаивает.
+</details>
+
+<h2 id="rest-core">REST: HATEOAS, versioning, пагинация</h2>
+
+<p><b>Суть.</b> То, что в индустрии называют "REST API" — почти всегда не REST по Филдингу
+(нет HATEOAS), а HTTP API / Richardson Maturity Model level 2.</p>
+
+<p><b>Простыми словами.</b> Полный REST по Roy Fielding — это набор constraints:
+client-server, stateless, cacheable, uniform interface, layered system, и HATEOAS (ответ
+сервера содержит ссылки на доступные дальше действия, а не просто данные). Большинство API
+дают только ресурсы + HTTP-методы, без гипермедиа-ссылок — это НЕ ошибка, просто термин
+"REST" в индустрии используется вольно.</p>
+
+<p><b>Мини-пример.</b> Без HATEOAS клиент сам знает из документации: "чтобы отменить заказ,
+дёрни `DELETE /orders/42`". Если сервер поменяет правило (заказы старше 30 дней не отменяются)
+— клиент узнает об этом только по ошибке в runtime. С HATEOAS сервер просто не прислал бы
+ссылку на `cancel` в ответе `GET /orders/42`, если отмена сейчас недоступна.</p>
+
+<p><b>Senior-нюанс.</b> Versioning: URI (`/v1/farmers` — просто, но "грязнит" адрес ресурса)
+vs media-type (`Accept: application/vnd.farmers.v1+json` — архитектурно чище, неудобнее для
+дебага/кэширования по URL). Пагинация: offset (`LIMIT/OFFSET`) считает **позиции** — вставка
+новой записи сверху сдвигает всё, что даёт дубликаты/пропуски между запросами страниц;
+курсорная (`after=<id>`) привязана к конкретной записи и устойчива к вставкам.</p>
+
+<p>❓ <b>Проверь себя.</b></p>
+<details>
+<summary>Почему offset-пагинация (<code>LIMIT/OFFSET</code>) может показать один и тот же
+элемент дважды между двумя последовательными запросами страниц?</summary>
+<code>OFFSET</code> считает позиции в списке на момент запроса. Если между запросом страницы 1
+и страницы 2 в начало списка добавили новую запись, все элементы сдвинулись на одну позицию —
+элемент, который был последним на странице 1, снова попадёт в диапазон страницы 2.
+</details>
+
+<hr>
+<p><i>Теория (HTTP/Servlets/Tomcat/REST-концепции) по списку источников закрыта. Дальше —
+конспект дополняется по мере практики (MVC/Hibernate/Flyway/Swagger).</i></p>
+
+</body>
+</html>
