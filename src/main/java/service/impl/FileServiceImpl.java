@@ -35,6 +35,11 @@ public class FileServiceImpl implements FileService {
         this.userService = new UserServiceImpl();
     }
 
+    FileServiceImpl(FileRepository fileRepository, UserService userService) {
+        this.fileRepository = fileRepository;
+        this.userService = userService;
+    }
+
     @Override
     public void delete(Integer id) {
         boolean deleted = fileRepository.delete(id);

@@ -16,6 +16,10 @@ public class EventServiceImpl implements EventService {
         this.eventRepository = new EventRepositoryImpl();
     }
 
+    EventServiceImpl(EventRepository eventRepository) {
+        this.eventRepository = eventRepository;
+    }
+
     @Override
     public Event getById(Integer id) {
         return eventRepository.findById(id).orElseThrow(() -> new EventNotFoundException("Event not found"));

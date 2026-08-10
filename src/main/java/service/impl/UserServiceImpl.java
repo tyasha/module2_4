@@ -20,6 +20,10 @@ public class UserServiceImpl implements UserService {
         this.userRepository = new UserRepositoryImpl();
     }
 
+    UserServiceImpl(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+
     @Override
     public User add(User user) {
         User added = userRepository.add(user);

@@ -27,11 +27,6 @@ public class User {
             cascade =  {CascadeType.PERSIST, CascadeType.MERGE} , orphanRemoval = true)
     private final List<Event> events = new ArrayList<>();
 
-    public void addEvent(Event event) {
-        events.add(event);
-        event.setUser(this);
-    }
-
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
