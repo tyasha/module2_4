@@ -2,6 +2,7 @@ package servlet;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dto.UserDto;
+import exception.BadRequestException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -48,6 +49,7 @@ public class UserServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         UserDto dto = objectMapper.readValue(req.getReader(), UserDto.class);
+        validate(dto);
         User added = userService.add(UserMapper.INSTANCE.toEntity(dto));
 
         resp.setStatus(HttpServletResponse.SC_CREATED);
@@ -57,10 +59,20 @@ public class UserServlet extends HttpServlet {
     @Override
     protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         UserDto dto = objectMapper.readValue(req.getReader(), UserDto.class);
+        validate(dto);
         User update = userService.update(ControllerUtils.parseId(req), UserMapper.INSTANCE.toEntity(dto));
 
         resp.setStatus(HttpServletResponse.SC_OK);
         objectMapper.writeValue(resp.getWriter(), UserMapper.INSTANCE.toDto(update));
+    }
+
+    private void validate(UserDto dto) {
+        if (dto.name() == null || dto.name().isBlank()) {
+            throw new BadRequestException("User name must not be blank");
+        }
+        if (dto.name().length() > 30) {
+            throw new BadRequestException("User name must not exceed 30 characters");
+        }
     }
 
     @Override
