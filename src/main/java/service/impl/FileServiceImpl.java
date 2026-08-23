@@ -118,8 +118,8 @@ public class FileServiceImpl implements FileService {
             throw new BadRequestException("File name is required");
         }
         String safeName = namePath.toString();
-        if (safeName.length() > 30) {
-            throw new BadRequestException("File name must not exceed 30 characters");
+        if (safeName.length() > 255) {
+            throw new BadRequestException("File name must not exceed 255 characters");
         }
 
         String generatedName = UUID.randomUUID() + "_" + safeName;

@@ -292,7 +292,7 @@ components:
           readOnly: true
         name:
           type: string
-          maxLength: 30
+          maxLength: 255
         filePath:
           type: string
     EventDto:
