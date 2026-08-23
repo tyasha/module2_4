@@ -1,0 +1,312 @@
+openapi: 3.0.3
+info:
+  title: File Storage REST API
+  description: >
+    REST API файлового хранилища: пользователи, файлы и история загрузок (события).
+    Загрузка файла (`POST /api/v1/files`) — единственный способ создать `File` и `Event`,
+    событие создаётся сервером как побочный эффект и снаружи не редактируется.
+    Заголовок `User-Id` требуется только на `POST /api/v1/files` (кто выполняет загрузку) —
+    на остальных ручках он не читается и не нужен.
+  version: "1.0"
+servers:
+  - url: /
+
+tags:
+  - name: users
+  - name: files
+  - name: events
+
+paths:
+  /api/v1/users:
+    get:
+      tags: [users]
+      summary: Получить всех пользователей
+      responses:
+        '200':
+          description: Список пользователей
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserDto'
+    post:
+      tags: [users]
+      summary: Создать пользователя
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserDto'
+      responses:
+        '201':
+          description: Пользователь создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/v1/users/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IdPathParam'
+    get:
+      tags: [users]
+      summary: Получить пользователя по id
+      responses:
+        '200':
+          description: Найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDto'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [users]
+      summary: Обновить пользователя
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserDto'
+      responses:
+        '200':
+          description: Обновлён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [users]
+      summary: Удалить пользователя
+      description: Отклоняется, если у пользователя есть история загрузок (события).
+      responses:
+        '204':
+          description: Удалён
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/v1/users/{id}/events:
+    parameters:
+      - $ref: '#/components/parameters/IdPathParam'
+    get:
+      tags: [users, events]
+      summary: История загрузок конкретного пользователя
+      responses:
+        '200':
+          description: Список событий пользователя
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EventDto'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/files:
+    get:
+      tags: [files]
+      summary: Получить все файлы
+      responses:
+        '200':
+          description: Список файлов
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FileDto'
+    post:
+      tags: [files]
+      summary: Загрузить файл
+      description: >
+        Сохраняет файл на диск сервера и атомарно создаёт запись `File` + `Event`
+        (событие загрузки для пользователя из заголовка `User-Id`).
+      parameters:
+        - $ref: '#/components/parameters/UserIdHeader'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Файл загружен
+          headers:
+            Location:
+              description: URL созданного ресурса
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileDto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '415':
+          description: Тело запроса не в формате multipart/form-data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: Файл превышает допустимый размер
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Заголовок User-Id ссылается на несуществующего пользователя
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/files/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IdPathParam'
+    get:
+      tags: [files]
+      summary: Получить файл по id
+      responses:
+        '200':
+          description: Найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileDto'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [files]
+      summary: Удалить файл
+      description: Отклоняется, если на файл есть событие загрузки (история).
+      responses:
+        '204':
+          description: Удалён
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/v1/events:
+    get:
+      tags: [events]
+      summary: Получить все события (историю загрузок всех пользователей)
+      responses:
+        '200':
+          description: Список событий
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EventDto'
+
+  /api/v1/events/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IdPathParam'
+    get:
+      tags: [events]
+      summary: Получить событие по id
+      responses:
+        '200':
+          description: Найдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventDto'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  parameters:
+    IdPathParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    UserIdHeader:
+      name: User-Id
+      in: header
+      required: true
+      description: Id пользователя, выполняющего загрузку файла
+      schema:
+        type: integer
+
+  schemas:
+    UserDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 30
+    FileDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 30
+        filePath:
+          type: string
+    EventDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user:
+          $ref: '#/components/schemas/UserDto'
+        file:
+          $ref: '#/components/schemas/FileDto'
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        status:
+          type: integer
+
+  responses:
+    BadRequest:
+      description: Некорректный запрос
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Ресурс не найден
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Conflict:
+      description: Ресурс нельзя удалить — на него есть ссылки
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
