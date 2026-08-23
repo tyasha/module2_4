@@ -1,6 +1,7 @@
 package service.impl;
 
 import dto.FileDto;
+import exception.BadRequestException;
 import exception.FileEntityNotFoundException;
 import exception.InvalidUserReferenceException;
 import exception.ResourceInUseException;
@@ -102,7 +103,20 @@ public class FileServiceImpl implements FileService {
     }
 
     private File writeToDisk(String originalName, InputStream content) throws IOException {
-        String generatedName = UUID.randomUUID() + "_" + originalName;
+        if (originalName == null || originalName.isBlank()) {
+            throw new BadRequestException("File name is required");
+        }
+
+        Path namePath = Path.of(originalName).getFileName();
+        if (namePath == null) {
+            throw new BadRequestException("File name is required");
+        }
+        String safeName = namePath.toString();
+        if (safeName.length() > 30) {
+            throw new BadRequestException("File name must not exceed 30 characters");
+        }
+
+        String generatedName = UUID.randomUUID() + "_" + safeName;
         Path targetPath = UPLOAD_DIR.resolve(generatedName).normalize();
         if (!targetPath.startsWith(UPLOAD_DIR)) {
             throw new IOException("Недопустимое имя файла: " + originalName);
@@ -110,7 +124,7 @@ public class FileServiceImpl implements FileService {
         Files.createDirectories(UPLOAD_DIR);
         Files.copy(content, targetPath);
 
-        logger.info("Wrote file '{}' to disk as '{}'", originalName, targetPath);
-        return new File(originalName, generatedName);
+        logger.info("Wrote file '{}' to disk as '{}'", safeName, targetPath);
+        return new File(safeName, generatedName);
     }
 }
