@@ -19,7 +19,7 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.util.Map;
 
-@WebFilter("/*")
+@WebFilter("/api/v1/*")
 public class ExceptionHandlingFilter extends HttpFilter {
 
     private static final Logger logger = LoggerFactory.getLogger(ExceptionHandlingFilter.class);
