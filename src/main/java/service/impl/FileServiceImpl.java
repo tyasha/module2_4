@@ -3,11 +3,13 @@ package service.impl;
 import dto.FileDto;
 import exception.FileEntityNotFoundException;
 import exception.InvalidUserReferenceException;
+import exception.ResourceInUseException;
 import exception.UserNotFoundException;
 import mapper.FileMapper;
 import model.Event;
 import model.File;
 import model.User;
+import org.hibernate.exception.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import repository.FileRepository;
@@ -44,7 +46,12 @@ public class FileServiceImpl implements FileService {
 
     @Override
     public void delete(Integer id) {
-        boolean deleted = fileRepository.delete(id);
+        boolean deleted;
+        try {
+            deleted = fileRepository.delete(id);
+        } catch (ConstraintViolationException e) {
+            throw new ResourceInUseException("Cannot delete file: existing upload history references it");
+        }
         if (!deleted) {
             throw new FileEntityNotFoundException("File not found");
         }

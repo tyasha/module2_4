@@ -6,6 +6,7 @@ import exception.BadRequestException;
 import exception.FileTooLargeException;
 import exception.InvalidUserReferenceException;
 import exception.NotFoundException;
+import exception.ResourceInUseException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebFilter;
@@ -64,6 +65,12 @@ public class ExceptionHandlingFilter extends HttpFilter {
             objectMapper.writeValue(resp.getWriter(), Map.of(
                     "error", e.getMessage(),
                     "status", HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE
+            ));
+        } catch (ResourceInUseException e) {
+            resp.setStatus(HttpServletResponse.SC_CONFLICT);
+            objectMapper.writeValue(resp.getWriter(), Map.of(
+                    "error", e.getMessage(),
+                    "status", HttpServletResponse.SC_CONFLICT
             ));
         } catch (NotFoundException e) {
             resp.setStatus(HttpServletResponse.SC_NOT_FOUND);

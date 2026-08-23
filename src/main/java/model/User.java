@@ -24,7 +24,7 @@ public class User {
     private String name;
 
     @OneToMany(mappedBy = "user" ,
-            cascade =  {CascadeType.PERSIST, CascadeType.MERGE} , orphanRemoval = true)
+            cascade =  {CascadeType.PERSIST, CascadeType.MERGE})
     private final List<Event> events = new ArrayList<>();
 
     @Override

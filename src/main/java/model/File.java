@@ -27,7 +27,7 @@ public class File {
     String filePath;
 
     @OneToMany(mappedBy = "file" ,
-            cascade =  {CascadeType.PERSIST, CascadeType.MERGE} , orphanRemoval = true)
+            cascade =  {CascadeType.PERSIST, CascadeType.MERGE})
     private final List<Event> events = new ArrayList<>();
 
     public void addEvent(Event event) {

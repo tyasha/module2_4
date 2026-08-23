@@ -1,7 +1,9 @@
 package service.impl;
 
+import exception.ResourceInUseException;
 import exception.UserNotFoundException;
 import model.User;
+import org.hibernate.exception.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import repository.UserRepository;
@@ -41,7 +43,12 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void delete(Integer id) {
-        boolean deleted = userRepository.delete(id);
+        boolean deleted;
+        try {
+            deleted = userRepository.delete(id);
+        } catch (ConstraintViolationException e) {
+            throw new ResourceInUseException("Cannot delete user: existing upload history references it");
+        }
         if (!deleted) {
             throw new UserNotFoundException("User not found");
         }
