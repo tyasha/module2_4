@@ -1,15 +1,19 @@
 package servlet;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dto.EventDto;
 import dto.UserDto;
 import exception.BadRequestException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import mapper.EventMapper;
 import mapper.UserMapper;
 import model.User;
+import service.EventService;
 import service.UserService;
+import service.impl.EventServiceImpl;
 import service.impl.UserServiceImpl;
 import util.ControllerUtils;
 
@@ -21,14 +25,16 @@ import java.util.Objects;
 public class UserServlet extends HttpServlet {
 
     private final UserService userService;
+    private final EventService eventService;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public UserServlet() {
-        this(new UserServiceImpl());
+        this(new UserServiceImpl(), new EventServiceImpl());
     }
 
-    UserServlet(UserService userService) {
+    UserServlet(UserService userService, EventService eventService) {
         this.userService = userService;
+        this.eventService = eventService;
     }
 
     @Override
@@ -39,6 +45,18 @@ public class UserServlet extends HttpServlet {
         if (Objects.isNull(pathInfo) || pathInfo.equals("/")) {
             List<UserDto> all = userService.getAll().stream().map(UserMapper.INSTANCE::toDto).toList();
             objectMapper.writeValue(resp.getWriter(), all);
+            return;
+        }
+
+        String[] parts = pathInfo.split("/");
+        if (parts.length == 3 && parts[2].equals("events")) {
+            Integer userId = Integer.parseInt(parts[1]);
+            userService.getById(userId);
+            List<EventDto> events = eventService.getByUserId(userId)
+                    .stream()
+                    .map(EventMapper.INSTANCE::toDto)
+                    .toList();
+            objectMapper.writeValue(resp.getWriter(), events);
             return;
         }
 

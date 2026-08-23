@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import service.EventService;
 import service.UserService;
 
 import java.io.BufferedReader;
@@ -28,6 +29,8 @@ class UserServletTest {
     @Mock
     private UserService userService;
     @Mock
+    private EventService eventService;
+    @Mock
     private HttpServletRequest request;
     @Mock
     private HttpServletResponse response;
@@ -38,7 +41,7 @@ class UserServletTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        userServlet = new UserServlet(userService);
+        userServlet = new UserServlet(userService, eventService);
 
         responseBody = new StringWriter();
         lenient().when(response.getWriter()).thenReturn(new PrintWriter(responseBody));

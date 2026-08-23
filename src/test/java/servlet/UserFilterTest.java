@@ -36,8 +36,9 @@ class UserFilterTest {
     }
 
     @Test
-    @DisplayName("doFilter без хедера User-Id: отдаёт 400 и не пускает дальше по цепочке")
+    @DisplayName("doFilter на POST без хедера User-Id: отдаёт 400 и не пускает дальше по цепочке")
     void doFilter_withoutUserIdHeader_setsBadRequest_andDoesNotContinueChain() throws Exception {
+        when(request.getMethod()).thenReturn("POST");
         when(request.getHeader("User-Id")).thenReturn(null);
 
         userFilter.doFilter(request, response, chain);
@@ -47,9 +48,21 @@ class UserFilterTest {
     }
 
     @Test
-    @DisplayName("doFilter с хедером User-Id: пускает дальше по цепочке без 400")
+    @DisplayName("doFilter на POST с хедером User-Id: пускает дальше по цепочке без 400")
     void doFilter_withUserIdHeader_continuesChain() throws Exception {
+        when(request.getMethod()).thenReturn("POST");
         when(request.getHeader("User-Id")).thenReturn("1");
+
+        userFilter.doFilter(request, response, chain);
+
+        verify(chain).doFilter(request, response);
+        verify(response, never()).setStatus(HttpServletResponse.SC_BAD_REQUEST);
+    }
+
+    @Test
+    @DisplayName("doFilter на GET без хедера User-Id: пропускает без проверки")
+    void doFilter_getRequest_skipsHeaderCheck() throws Exception {
+        when(request.getMethod()).thenReturn("GET");
 
         userFilter.doFilter(request, response, chain);
 

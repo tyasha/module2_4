@@ -21,6 +21,11 @@ public class UserFilter extends HttpFilter {
                             HttpServletResponse resp,
                             FilterChain chain) throws IOException, ServletException {
 
+        if (!"POST".equals(req.getMethod())) {
+            chain.doFilter(req, resp);
+            return;
+        }
+
         String userId = req.getHeader("User-Id");
 
         if (userId == null) {

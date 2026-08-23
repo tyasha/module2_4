@@ -29,4 +29,9 @@ public class EventServiceImpl implements EventService {
     public List<Event> getAll() {
         return eventRepository.findAll();
     }
+
+    @Override
+    public List<Event> getByUserId(Integer userId) {
+        return eventRepository.findByUserId(userId);
+    }
 }

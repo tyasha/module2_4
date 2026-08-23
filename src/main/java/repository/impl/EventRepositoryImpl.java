@@ -28,4 +28,12 @@ public class EventRepositoryImpl extends AbstractHibernateRepository<Event, Inte
                     " join fetch e.file", Event.class).list();
         }
     }
+
+    @Override
+    public List<Event> findByUserId(Integer userId) {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            return session.createQuery("from Event e join fetch e.user " +
+                    " join fetch e.file where e.user.id = ?1", Event.class).setParameter(1, userId).list();
+        }
+    }
 }
