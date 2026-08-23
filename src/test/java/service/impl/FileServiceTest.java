@@ -83,6 +83,7 @@ class FileServiceTest {
     @Test
     @DisplayName("delete: файл удалён → repository.delete вызван")
     void delete_found() {
+        when(fileRepository.findById(5)).thenReturn(Optional.of(sampleFile()));
         when(fileRepository.delete(5)).thenReturn(true);
 
         fileService.delete(5);
@@ -93,7 +94,7 @@ class FileServiceTest {
     @Test
     @DisplayName("delete: файла нет → FileEntityNotFoundException")
     void delete_notFound_throwsException() {
-        when(fileRepository.delete(5)).thenReturn(false);
+        when(fileRepository.findById(5)).thenReturn(Optional.empty());
 
         assertThrows(FileEntityNotFoundException.class, () -> fileService.delete(5));
     }

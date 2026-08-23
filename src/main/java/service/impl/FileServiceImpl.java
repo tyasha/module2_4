@@ -46,6 +46,7 @@ public class FileServiceImpl implements FileService {
 
     @Override
     public void delete(Integer id) {
+        File file = getById(id);
         boolean deleted;
         try {
             deleted = fileRepository.delete(id);
@@ -56,6 +57,7 @@ public class FileServiceImpl implements FileService {
             throw new FileEntityNotFoundException("File not found");
         }
         logger.info("Deleted file id={}", id);
+        deleteFromDiskQuietly(file);
     }
 
     @Override
@@ -80,10 +82,23 @@ public class FileServiceImpl implements FileService {
         }
         File file = writeToDisk(originalName, content);
         Event event = new Event(user, file);
-        fileRepository.addWithEvent(file, event);
+        try {
+            fileRepository.addWithEvent(file, event);
+        } catch (RuntimeException e) {
+            deleteFromDiskQuietly(file);
+            throw e;
+        }
 
         logger.info("Uploaded file '{}' (fileId={}) for userId={}", originalName, file.getId(), userId);
         return FileMapper.INSTANCE.toDto(file);
+    }
+
+    private void deleteFromDiskQuietly(File file) {
+        try {
+            Files.deleteIfExists(UPLOAD_DIR.resolve(file.getFilePath()));
+        } catch (IOException e) {
+            logger.error("Failed to delete file '{}' from disk", file.getFilePath(), e);
+        }
     }
 
     private File writeToDisk(String originalName, InputStream content) throws IOException {
