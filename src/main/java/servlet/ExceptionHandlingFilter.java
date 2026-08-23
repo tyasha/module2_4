@@ -32,59 +32,38 @@ public class ExceptionHandlingFilter extends HttpFilter {
                              FilterChain chain) throws IOException {
         try {
             req.setCharacterEncoding("UTF-8");
-            resp.setCharacterEncoding("UTF-8");
-            resp.setContentType("application/json;charset=UTF-8");
+            if (!req.getRequestURI().endsWith("/download")) {
+                resp.setCharacterEncoding("UTF-8");
+                resp.setContentType("application/json;charset=UTF-8");
+            }
             chain.doFilter(req, resp);
         } catch (NumberFormatException | JsonProcessingException | BadRequestException e) {
-            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-            objectMapper.writeValue(resp.getWriter(), Map.of(
-                    "error", e.getMessage(),
-                    "status", HttpServletResponse.SC_BAD_REQUEST
-            ));
+            writeError(resp, HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
         } catch (ServletException e) {
-            resp.setStatus(HttpServletResponse.SC_UNSUPPORTED_MEDIA_TYPE);
-            objectMapper.writeValue(resp.getWriter(), Map.of(
-                    "error", e.getMessage(),
-                    "status", HttpServletResponse.SC_UNSUPPORTED_MEDIA_TYPE
-            ));
+            writeError(resp, HttpServletResponse.SC_UNSUPPORTED_MEDIA_TYPE, e.getMessage());
         } catch (IOException e) {
             logger.error("I/O failure in request {} {}", req.getMethod(), req.getRequestURI(), e);
-            resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-            objectMapper.writeValue(resp.getWriter(), Map.of(
-                    "error", "Internal server error",
-                    "status", HttpServletResponse.SC_INTERNAL_SERVER_ERROR
-            ));
+            writeError(resp, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Internal server error");
         } catch (InvalidUserReferenceException e) {
-            resp.setStatus(HttpServletResponse.SC_UNPROCESSABLE_CONTENT);
-            objectMapper.writeValue(resp.getWriter(), Map.of(
-                    "error", e.getMessage(),
-                    "status", HttpServletResponse.SC_UNPROCESSABLE_CONTENT
-            ));
+            writeError(resp, HttpServletResponse.SC_UNPROCESSABLE_CONTENT, e.getMessage());
         } catch (FileTooLargeException e) {
-            resp.setStatus(HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE);
-            objectMapper.writeValue(resp.getWriter(), Map.of(
-                    "error", e.getMessage(),
-                    "status", HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE
-            ));
+            writeError(resp, HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE, e.getMessage());
         } catch (ResourceInUseException e) {
-            resp.setStatus(HttpServletResponse.SC_CONFLICT);
-            objectMapper.writeValue(resp.getWriter(), Map.of(
-                    "error", e.getMessage(),
-                    "status", HttpServletResponse.SC_CONFLICT
-            ));
+            writeError(resp, HttpServletResponse.SC_CONFLICT, e.getMessage());
         } catch (NotFoundException e) {
-            resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
-            objectMapper.writeValue(resp.getWriter(), Map.of(
-                    "error", e.getMessage(),
-                    "status", HttpServletResponse.SC_NOT_FOUND
-            ));
+            writeError(resp, HttpServletResponse.SC_NOT_FOUND, e.getMessage());
         } catch (RuntimeException e) {
             logger.error("Unhandled exception in request {} {}", req.getMethod(), req.getRequestURI(), e);
-            resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-            objectMapper.writeValue(resp.getWriter(), Map.of(
-                    "error", "Internal server error",
-                    "status", HttpServletResponse.SC_INTERNAL_SERVER_ERROR
-            ));
+            writeError(resp, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Internal server error");
         }
+    }
+
+    private void writeError(HttpServletResponse resp, int status, String message) throws IOException {
+        resp.setStatus(status);
+        resp.setContentType("application/json;charset=UTF-8");
+        objectMapper.writeValue(resp.getWriter(), Map.of(
+                "error", message,
+                "status", status
+        ));
     }
 }

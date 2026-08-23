@@ -18,6 +18,9 @@ import service.impl.FileServiceImpl;
 import util.ControllerUtils;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Objects;
 
@@ -49,8 +52,27 @@ public class FileServlet extends HttpServlet {
             return;
         }
 
+        String[] parts = pathInfo.split("/");
+        if (parts.length == 3 && parts[2].equals("download")) {
+            Integer id = Integer.parseInt(parts[1]);
+            File file = fileService.getById(id);
+
+            try (InputStream content = fileService.getContentStream(id)) {
+                String contentType = getServletContext().getMimeType(file.getName());
+                resp.setContentType(contentType != null ? contentType : "application/octet-stream");
+                resp.setHeader("Content-Disposition", contentDisposition(file.getName()));
+                content.transferTo(resp.getOutputStream());
+            }
+            return;
+        }
+
         File file = fileService.getById(ControllerUtils.parseId(req));
         objectMapper.writeValue(resp.getWriter(), FileMapper.INSTANCE.toDto(file));
+    }
+
+    private static String contentDisposition(String filename) {
+        String encoded = URLEncoder.encode(filename, StandardCharsets.UTF_8).replace("+", "%20");
+        return "attachment; filename*=UTF-8''" + encoded;
     }
 
     @Override

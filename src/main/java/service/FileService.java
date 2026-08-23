@@ -12,4 +12,5 @@ public interface FileService {
     File getById(Integer id);
     List<File> getAll();
     FileDto uploadFile(Integer userId, String originalName, InputStream content) throws IOException;
+    InputStream getContentStream(Integer id) throws IOException;
 }

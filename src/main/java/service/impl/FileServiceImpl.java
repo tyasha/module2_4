@@ -94,6 +94,12 @@ public class FileServiceImpl implements FileService {
         return FileMapper.INSTANCE.toDto(file);
     }
 
+    @Override
+    public InputStream getContentStream(Integer id) throws IOException {
+        File file = getById(id);
+        return Files.newInputStream(UPLOAD_DIR.resolve(file.getFilePath()));
+    }
+
     private void deleteFromDiskQuietly(File file) {
         try {
             Files.deleteIfExists(UPLOAD_DIR.resolve(file.getFilePath()));

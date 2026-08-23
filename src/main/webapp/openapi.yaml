@@ -100,7 +100,7 @@ paths:
     parameters:
       - $ref: '#/components/parameters/IdPathParam'
     get:
-      tags: [users, events]
+      tags: [users]
       summary: История загрузок конкретного пользователя
       responses:
         '200':
@@ -205,6 +205,28 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+
+  /api/v1/files/{id}/download:
+    parameters:
+      - $ref: '#/components/parameters/IdPathParam'
+    get:
+      tags: [files]
+      summary: Скачать содержимое файла
+      responses:
+        '200':
+          description: Байты файла
+          headers:
+            Content-Disposition:
+              description: attachment; filename="оригинальное имя"
+              schema:
+                type: string
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /api/v1/events:
     get:
