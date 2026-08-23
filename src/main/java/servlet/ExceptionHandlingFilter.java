@@ -27,7 +27,7 @@ public class ExceptionHandlingFilter extends HttpFilter {
     @Override
     protected void doFilter(HttpServletRequest req,
                              HttpServletResponse resp,
-                             FilterChain chain) throws IOException, ServletException {
+                             FilterChain chain) throws IOException {
         try {
             req.setCharacterEncoding("UTF-8");
             resp.setCharacterEncoding("UTF-8");
@@ -38,6 +38,19 @@ public class ExceptionHandlingFilter extends HttpFilter {
             objectMapper.writeValue(resp.getWriter(), Map.of(
                     "error", e.getMessage(),
                     "status", HttpServletResponse.SC_BAD_REQUEST
+            ));
+        } catch (ServletException e) {
+            resp.setStatus(HttpServletResponse.SC_UNSUPPORTED_MEDIA_TYPE);
+            objectMapper.writeValue(resp.getWriter(), Map.of(
+                    "error", e.getMessage(),
+                    "status", HttpServletResponse.SC_UNSUPPORTED_MEDIA_TYPE
+            ));
+        } catch (IOException e) {
+            logger.error("I/O failure in request {} {}", req.getMethod(), req.getRequestURI(), e);
+            resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            objectMapper.writeValue(resp.getWriter(), Map.of(
+                    "error", "Internal server error",
+                    "status", HttpServletResponse.SC_INTERNAL_SERVER_ERROR
             ));
         } catch (FileTooLargeException e) {
             resp.setStatus(HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE);
