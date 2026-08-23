@@ -2,6 +2,8 @@ package service.impl;
 
 import dto.FileDto;
 import exception.FileEntityNotFoundException;
+import exception.InvalidUserReferenceException;
+import exception.UserNotFoundException;
 import mapper.FileMapper;
 import model.Event;
 import model.File;
@@ -63,7 +65,12 @@ public class FileServiceImpl implements FileService {
     public FileDto uploadFile(Integer userId, String originalName, InputStream content) throws IOException {
         logger.info("Uploading file '{}' for userId={}", originalName, userId);
 
-        User user = userService.getById(userId);
+        User user;
+        try {
+            user = userService.getById(userId);
+        } catch (UserNotFoundException e) {
+            throw new InvalidUserReferenceException("User-Id header references a non-existent user: " + userId);
+        }
         File file = writeToDisk(originalName, content);
         Event event = new Event(user, file);
         fileRepository.addWithEvent(file, event);

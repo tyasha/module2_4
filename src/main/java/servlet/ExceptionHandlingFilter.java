@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import exception.BadRequestException;
 import exception.FileTooLargeException;
+import exception.InvalidUserReferenceException;
 import exception.NotFoundException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -51,6 +52,12 @@ public class ExceptionHandlingFilter extends HttpFilter {
             objectMapper.writeValue(resp.getWriter(), Map.of(
                     "error", "Internal server error",
                     "status", HttpServletResponse.SC_INTERNAL_SERVER_ERROR
+            ));
+        } catch (InvalidUserReferenceException e) {
+            resp.setStatus(HttpServletResponse.SC_UNPROCESSABLE_CONTENT);
+            objectMapper.writeValue(resp.getWriter(), Map.of(
+                    "error", e.getMessage(),
+                    "status", HttpServletResponse.SC_UNPROCESSABLE_CONTENT
             ));
         } catch (FileTooLargeException e) {
             resp.setStatus(HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE);
