@@ -4,4 +4,4 @@ db:
   password: app
 
 storage:
-  uploadDir: /Users/tyasha/IdeaProjects/module2_4/uploads
+  uploadDir: uploads
